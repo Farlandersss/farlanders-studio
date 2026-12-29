@@ -1,0 +1,24 @@
+[package]
+name = "borealis-content"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+jsonschema = { version = "0.33.0", default-features = false }
+# PF1 (B-235): the startup content snapshot (self-describing, so skipped fields and JSON values round-trip).
+rmp-serde = "1.3"
+# `rc`: the builder keeps its files behind `Arc` (shared by the content snapshots built from it); the snapshot bytes
+# are the same as for the files themselves.
+serde = { workspace = true, features = ["rc"] }
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# Rich text (homebrew creator, spec 7.2): NFC for text the editor sends; already in the tree via the engine.
+unicode-normalization = "0.1.25"
+

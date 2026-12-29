@@ -1,0 +1,21 @@
+[package]
+name = "borealis-engine"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+rust-version.workspace = true
+
+[lints]
+workspace = true
+
+[dependencies]
+borealis-content.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+tracing.workspace = true
+# Preparing a universe's elements (each on its own) in parallel, in order (already in the lock: borealis-content).
+# B-55 group keys: NFC name normalization (already in the lock as a transitive dependency).
+unicode-normalization = "0.1"
+

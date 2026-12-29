@@ -1,0 +1,178 @@
+--- upstream/crates/borealis-content/Cargo.toml
++++ p0/crates/borealis-content/Cargo.toml
+@@ -11,7 +11,6 @@
+ 
+ [dependencies]
+ jsonschema = { version = "0.33.0", default-features = false }
+-rayon = "1.12"
+ # PF1 (B-235): the startup content snapshot (self-describing, so skipped fields and JSON values round-trip).
+ rmp-serde = "1.3"
+ # `rc`: the builder keeps its files behind `Arc` (shared by the content snapshots built from it); the snapshot bytes
+@@ -23,5 +22,3 @@
+ # Rich text (homebrew creator, spec 7.2): NFC for text the editor sends; already in the tree via the engine.
+ unicode-normalization = "0.1.25"
+ 
+-[dev-dependencies]
+-tempfile = "3.27.0"
+--- upstream/crates/borealis-content/src/store/alias.rs
++++ p0/crates/borealis-content/src/store/alias.rs
+@@ -9,7 +9,7 @@
+ 
+ use crate::element::Element;
+ use crate::rules::Rule;
+-use rayon::prelude::*;
++
+ use std::collections::HashSet;
+ 
+ /// Prefix of Aurora's 2024 Player's Handbook ids.
+@@ -233,7 +233,7 @@
+     };
+     // each element on its own (in parallel, in order)
+     items
+-        .into_par_iter()
++        .into_iter()
+         .map(|i| match rewrite_element(element(&i), &map) {
+             Some(new) => with(i, new),
+             None => i,
+--- upstream/crates/borealis-content/src/store/builder.rs
++++ p0/crates/borealis-content/src/store/builder.rs
+@@ -6,7 +6,7 @@
+ };
+ use crate::issue::{Issue, IssueCode};
+ use crate::ruleset::Ruleset;
+-use rayon::prelude::*;
++
+ use serde::{Deserialize, Serialize};
+ use std::collections::{BTreeMap, HashMap};
+ use std::path::{Component, Path, PathBuf};
+@@ -448,7 +448,7 @@
+         let reused: Vec<Vec<Option<Arc<Element>>>> = match previous {
+             None => Vec::new(),
+             Some(p) => files
+-                .par_iter()
++                .iter()
+                 .enumerate()
+                 .map(|(fi, pending)| {
+                     let file = pending.file.as_ref();
+--- upstream/crates/borealis-content/src/store/snapshot.rs
++++ p0/crates/borealis-content/src/store/snapshot.rs
+@@ -10,7 +10,7 @@
+ use super::{LoadedIndex, PackInfo};
+ use crate::issue::Issue;
+ use crate::ruleset::Ruleset;
+-use rayon::prelude::*;
++
+ use serde::{Deserialize, Serialize};
+ use std::collections::BTreeMap;
+ 
+@@ -71,7 +71,7 @@
+         };
+         let files: Vec<Vec<u8>> = self
+             .files
+-            .par_iter()
++            .iter()
+             .map(rmp_serde::to_vec_named)
+             .collect::<Result<_, _>>()?;
+         let head = rmp_serde::to_vec_named(&head)?;
+@@ -100,7 +100,7 @@
+             return Err(SnapshotError::Framing("trailing bytes"));
+         }
+         let files: Vec<PendingFile> = parts
+-            .par_iter()
++            .iter()
+             .map(|part| rmp_serde::from_slice::<PendingFile>(part))
+             .collect::<Result<_, _>>()?;
+         Ok(Self {
+--- upstream/crates/borealis-engine/Cargo.toml
++++ p0/crates/borealis-engine/Cargo.toml
+@@ -16,9 +16,6 @@
+ thiserror.workspace = true
+ tracing.workspace = true
+ # Preparing a universe's elements (each on its own) in parallel, in order (already in the lock: borealis-content).
+-rayon = "1.12"
+ # B-55 group keys: NFC name normalization (already in the lock as a transitive dependency).
+ unicode-normalization = "0.1"
+ 
+-[dev-dependencies]
+-borealis-migrate.workspace = true
+--- upstream/crates/borealis-engine/src/engine.rs
++++ p0/crates/borealis-engine/src/engine.rs
+@@ -77,15 +77,11 @@
+         // PF1 (B-235): the two universes are independent, so they are built side by side.
+         let [first, second] = all_profiles().map(|p| p.ruleset());
+         let before = |r: Ruleset| previous.map(|e| e.universe(r));
+-        let mut universes = std::thread::scope(|scope| {
+-            let other = scope
+-                .spawn(|| Universe::with_adapter_reusing(store, second, adapter, before(second)));
+-            let one = Universe::with_adapter_reusing(store, first, adapter, before(first));
+-            let two = other
+-                .join()
+-                .unwrap_or_else(|panic| std::panic::resume_unwind(panic));
+-            [one, two]
+-        });
++        // P0 browser adaptation: wasm32-unknown-unknown has no native scoped threads.
++        let mut universes = [
++            Universe::with_adapter_reusing(store, first, adapter, before(first)),
++            Universe::with_adapter_reusing(store, second, adapter, before(second)),
++        ];
+         if settings.feature_weapons {
+             for u in &mut universes {
+                 u.add_feature_weapons();
+--- upstream/crates/borealis-engine/src/legacy_subclass.rs
++++ p0/crates/borealis-engine/src/legacy_subclass.rs
+@@ -30,7 +30,7 @@
+ use crate::universe::{Cond, EditionStatus, UElem, URule};
+ use borealis_content::expr::{BoolExpr, RequirementsExpr, SupportsExpr, SupportsLeaf};
+ use borealis_content::Rule;
+-use rayon::prelude::*;
++
+ use serde_json::Value;
+ use std::collections::{HashMap, HashSet};
+ use std::sync::Arc;
+@@ -107,7 +107,7 @@
+         choices: &choices,
+         // each subclass on its own (in parallel)
+         class_of: subclasses
+-            .par_iter()
++            .iter()
+             .map(|&i| (i, classes_of(elems, pos, &choices, i)))
+             .collect(),
+         keys: subclasses
+@@ -119,7 +119,7 @@
+     };
+     // planned on their own (in parallel, in order), applied one after the other
+     let plans: Vec<(usize, Plan)> = subclasses
+-        .par_iter()
++        .iter()
+         .filter(|&&i| elems[i].edition.is_foreign())
+         .map(|&i| (i, plan(&ctx, i)))
+         .collect();
+--- upstream/crates/borealis-engine/src/universe.rs
++++ p0/crates/borealis-engine/src/universe.rs
+@@ -9,7 +9,7 @@
+ use crate::tables::ProfileTables;
+ use borealis_content::expr::{EquippedExpr, RequirementsExpr, SupportsExpr};
+ use borealis_content::{ContentStore, Element, Rule, Ruleset, Setter, StoredElement};
+-use rayon::prelude::*;
++
+ use std::collections::HashMap;
+ use std::sync::Arc;
+ 
+@@ -886,7 +886,7 @@
+             (diagnostics, class, multi, u, false)
+         };
+         let stored: Vec<&StoredElement> = store.iter().collect();
+-        let prepared: Vec<_> = stored.par_iter().map(prepare).collect();
++        let prepared: Vec<_> = stored.iter().map(prepare).collect();
+         let mut classes: Vec<Element> = Vec::new();
+         for (diagnostics, class, multi, u, reused) in prepared {
+             uni.diagnostics.extend(diagnostics);
+@@ -1201,7 +1201,7 @@
+     fn add_origin_increases(&mut self, profile: &dyn RulesetProfile, adapter: &dyn EditionAdapter) {
+         let backgrounds: &[usize] = self.by_type.get("Background").map_or(&[], Vec::as_slice);
+         let with_own_increase: Vec<String> = backgrounds
+-            .par_iter()
++            .iter()
+             .filter(|&&i| self.raises_ability_in(i, is_background_part))
+             .map(|&i| self.elems[i].el.id.clone())
+             .collect();

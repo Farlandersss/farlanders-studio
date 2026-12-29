@@ -1,0 +1,1 @@
+{"name":"farlanders-studio-p5","private":true,"type":"module","scripts":{"build":"tsc --strict --target ES2022 --module ES2022 --outDir web src/*.ts","test":"node --test tests/*.test.mjs"},"devDependencies":{"typescript":"7.1.2"}}
