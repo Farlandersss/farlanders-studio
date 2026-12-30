@@ -1,3 +1,37 @@
+# Farlanders Studio P8.4.3 — 免费本地优先 AI TRPG 平台实验版
+
+**[在线体验](https://farlandersss.github.io/farlanders-studio/)** · 点击「开始试玩：白潮灯塔」直接开始一局原创短冒险。
+
+## 本版
+- 累积 P0–P8.4.3，角色构筑、模组、规则库、战术地图、专注与反应、怪物动作及免费 GPT 手动模式。
+- 试玩不需要 API Key，分支剧情和敌方局部战术由本地程序执行，不冒充 AI。
+- [快速试玩指南](docs/P843_QUICKSTART.md) · [P8.4.3 实验报告](P843_REPORT.md)。
+- 根目录为 GitHub Pages 部署副本，web/ 为编译及测试运行目录。发布需同步两处，旧版历史由 Git 保留。
+- 构建：`npm ci`，`npm run build:all`，`npm test`。本地：`python -m http.server 8792 --directory web`。
+- 发行仅附 SRD 5.2.1、原创示例与程序，不含私有 CHM。Borealis MIT/Apache 与 SRD CC BY 4.0 的声明保留；项目自有代码许可证待所有者选择。
+
+## 历史实验记录（以下为旧版本说明，不是当前功能限制）
+# Farlanders Studio P8.4.2 · 专注与反应实验
+
+当前入口：[快速入门](docs/P842_QUICKSTART.md) · [本轮报告](P842_REPORT.md)。本包含 P8.4.1 及以前功能的累积源码与预编译 web/。未覆盖线上仓库。
+
+# Farlanders Studio P8.4.1 · 法术运行时实验
+
+当前入口：[快速入门](docs/P841_QUICKSTART.md) · [本轮报告](P841_REPORT.md)。完整累积工程，以此前 P8.4 为基础，不需要叠加旧 ZIP。未修改线上仓库。
+
+# P7 VTT Bridge 实验版
+
+[完整 P7 实验报告](docs/P7_REPORT.md)。独立本地实验，未推送 GitHub。
+
+- 本地试用：`python -m http.server 8770 --directory web`，然后访问 http://127.0.0.1:8770/ 。
+- 角色需选择种族以获得步行速度；战术地图→开始原创训练遭遇。
+- 重新构建：`npm ci` → `npm run build:all` → `npm test`。
+- SDK 真实消息合同测试通过，实际 Owlbear 线上房间未验收。不要直接覆盖正式站。
+
+# P6.1 沙盒验证实验版
+
+请先阅读 [P6 实验报告](docs/P6_REPORT.md)。此版本独立于线上 P5，尚未完成严格 TypeScript 和浏览器验收，不建议直接发布。
+
 # Farlanders Studio P5 — 长期记忆与上下文预算
 
 独立实验版本，继承 P0–P4 的 Borealis WASM / SRD 5.2.1、角色构筑、多战役、模组工坊、免费 AI DM 手动桥接和本地战斗资源。没有修改或推送 GitHub 仓库。
@@ -35,7 +69,29 @@ node benchmarks/long-history.mjs
 ```
 Playwright + Chromium：`P5_URL=http://localhost:8775/ python tests/browser_memory.py`，大存档测试 `P5_URL=http://localhost:8775/ python tests/browser_memory_large.py`。P1–P4 测试通过相应 P1_URL 至 P4_URL 指向同一服务运行。LEGACY_PRIVATE 可选指向用户自己的旧档；交付不包含私有原始数据。详细验收见 REPORT.md、logs/benchmark.json 和 docs/。Borealis 和 SRD 归属声明保留于 wasm/。
 
+## P8 update
+See [P8 quickstart](docs/P8_QUICKSTART.md) and [P8 experiment report](P8_REPORT.md). This is an isolated experimental source tree.
 
-## 在线体验
+## P8.1 update
+See [P8.1 quickstart](docs/P81_QUICKSTART.md) and [P8.1 experiment report](P81_REPORT.md). Independent PDF review lab.
 
-[Farlanders Studio GitHub Pages](https://farlandersss.github.io/farlanders-studio/) — 仓库根目录为部署副本，web/ 是开发与测试使用的运行目录；更新时请同步两处。项目自有代码的开源许可证待项目所有者选择。Borealis 和 SRD 的原许可及署名不变。
+## P8.2 update
+See [P8.2 quickstart](docs/P82_QUICKSTART.md) and [P8.2 experiment report](P82_REPORT.md). Private rule sources and indexes are intentionally excluded.
+
+## P8.2.1 update
+See [local rule adapter and audit guide](docs/P821_QUICKSTART.md) and [experiment report](P821_REPORT.md). The browser keeps the P8.2 IndexedDB schema and can read P8.2 packs; source family is optional for legacy packs. New source indexes and source books are never bundled.
+
+## P8.2.2 first milestone
+See [full CHM audit and sharding report](P822_FULL_CHM_REPORT.md). The new private sharding CLI preserves source paths and separates large packs. The full local CHM and generated private packs are excluded.
+
+## P8.2.3 update
+See [source catalog and rule entity report](P823_REPORT.md). New categories and source filters are enabled for Xingchen-profile local imports. Older rule packs remain readable; newer packs are not supported by older builds.
+
+## P8.2.4 update
+See [DM toolkit report](P824_REPORT.md). Local Xingchen imports now separate DMG entities, inert effect candidates and reference tables. No automatically executable rules are added in this milestone.
+
+## P8.3 update
+Unified bounded rule-program runtime, integrated with the existing WASM snapshots, map movement, play state, module workshop, and manual GPT JSON protocol. See [quickstart](docs/P83_QUICKSTART.md) and [experiment report](P83_REPORT.md). This is a local experimental build, not a published release. Do not downgrade saves containing P8.3 rule state to an earlier client.
+
+## P8.4 update
+Human-reviewed candidate compiler: reference-only candidate numbers → explicit design → validated preview → reviewed snapshot → map import → P8.3 runtime. Includes original fixtures and private-library aggregate audit. See [quickstart](docs/P84_QUICKSTART.md) and [experiment report](P84_REPORT.md). Private source books and generated indexes are not distributed.

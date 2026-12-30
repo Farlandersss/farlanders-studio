@@ -1,0 +1,51 @@
+{
+  "format": "farlanders-rule-library",
+  "schema": 1,
+  "id": "pack-57cf528959cd045eb4aad079048b16c7",
+  "label": "P8.4 原创编译测试",
+  "origin": "Farlanders Studio original fixture",
+  "entries": [
+    {
+      "id": "r-15876de32aa95320896ebbe5ad68a5fa",
+      "edition": "2024",
+      "kind": "trap",
+      "name": "原创晶尘警戒格",
+      "aliases": [
+        "Crystal Dust Training Tile"
+      ],
+      "sourceFamily": "original",
+      "sourceGroup": "core",
+      "sourceRole": "definition",
+      "sourceBook": "Farlanders 原创测试",
+      "source": {
+        "path": "original/crystal-dust.html",
+        "anchor": "tile",
+        "sha256": "2dd341cb436d7cc42be06756061e50ac0a08d2ea978ae8c29fe7ea610898b232",
+        "encoding": "utf-8"
+      },
+      "text": "原创测试：英雄踏入指定格子时，进行 DC 13 敏捷豁免。失败受到 1d4 力场伤害并束缚，直到该英雄本回合结束；成功无效果。一场遭遇仅触发一次。",
+      "stats": null,
+      "fields": {},
+      "effectCandidates": {
+        "mode": "reference-only",
+        "trigger": "踏入指定格子",
+        "duration": "该英雄本回合结束",
+        "checks": [
+          {
+            "dc": 13,
+            "ability": "dex",
+            "kind": "save"
+          }
+        ],
+        "damage": [
+          {
+            "count": 1,
+            "sides": 4,
+            "modifier": 0,
+            "damageType": "force"
+          }
+        ]
+      }
+    }
+  ]
+}

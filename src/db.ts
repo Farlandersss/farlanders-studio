@@ -1,6 +1,6 @@
 import {validateModule,type ModuleRecord,type ModulePackage} from './modules.js';
 import {validateCampaign,now,type Campaign} from './model.js';
-export const DB_NAME='farlanders-studio-p1';
+export const DB_NAME='fs-lab-p82';
 function req<T>(r:IDBRequest<T>):Promise<T>{return new Promise((resolve,reject)=>{r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error??Error('数据库操作失败'))})}
 export async function openDB():Promise<IDBDatabase>{const r=indexedDB.open(DB_NAME,2);r.onupgradeneeded=()=>{const db=r.result;if(!db.objectStoreNames.contains('campaigns'))db.createObjectStore('campaigns',{keyPath:'id'});if(!db.objectStoreNames.contains('modules'))db.createObjectStore('modules',{keyPath:'id'});if(!db.objectStoreNames.contains('meta'))db.createObjectStore('meta')};r.onblocked=()=>console.warn('数据库升级受旧窗口阻塞，请关闭旧版本页面');const db=await req(r);db.onversionchange=()=>db.close();return db}
 function done(t:IDBTransaction){return new Promise<void>((resolve,reject)=>{t.oncomplete=()=>resolve();t.onabort=()=>reject(t.error??Error('事务已取消'));t.onerror=()=>reject(t.error??Error('事务失败'))})}

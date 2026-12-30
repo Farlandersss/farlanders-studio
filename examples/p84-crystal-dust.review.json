@@ -1,0 +1,51 @@
+{
+  "format": "farlanders-reviewed-rule",
+  "schema": 1,
+  "source": {
+    "edition": "2024",
+    "packId": "pack-57cf528959cd045eb4aad079048b16c7",
+    "entryId": "r-15876de32aa95320896ebbe5ad68a5fa",
+    "sourceHash": "2dd341cb436d7cc42be06756061e50ac0a08d2ea978ae8c29fe7ea610898b232",
+    "path": "original/crystal-dust.html",
+    "anchor": "tile",
+    "origin": "Farlanders Studio original fixture"
+  },
+  "sourceKind": "trap",
+  "sourceFamily": "original",
+  "rule": {
+    "id": "crystal-dust",
+    "name": "原创晶尘警戒格",
+    "trigger": {
+      "type": "enterCell",
+      "cell": {
+        "x": 3,
+        "y": 3
+      }
+    },
+    "side": "hero",
+    "target": "actor",
+    "repeat": "once",
+    "test": {
+      "type": "save",
+      "ability": "dexterity",
+      "dc": 13
+    },
+    "onSuccess": [],
+    "onFailure": [
+      {
+        "type": "damage",
+        "damageType": "force",
+        "dice": {
+          "count": 1,
+          "sides": 4,
+          "bonus": 0
+        }
+      },
+      {
+        "type": "condition",
+        "condition": "restrained",
+        "targetTurnEnds": 1
+      }
+    ]
+  }
+}

@@ -1,3 +1,4 @@
+import { validateVtt } from './vtt.js';
 import { validateMemory } from './memory.js';
 import { validatePlay } from './play.js';
 import { validateDM } from './dm.js';
@@ -36,6 +37,8 @@ export function validateCampaign(x) {
         validatePlay(x.play, x);
     if (x.memory !== undefined)
         validateMemory(x.memory);
+    if (x.vtt !== undefined)
+        validateVtt(x);
     const logs = new Set();
     for (const j of x.journal) {
         if (!object(j) || !str(j.id) || logs.has(j.id) || !str(j.text, 10000) || !str(j.at))

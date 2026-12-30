@@ -1,0 +1,7 @@
+The Clockwork Workshop
+Original Farlanders test adventure.
+Mira, a repairer, asks you to disable a runaway automaton.
+The workshop contains six impassable workbenches.
+Automaton: HP 9, AC 12, speed 30 ft. Attack +3, 1d4+1.
+After the encounter, return to Mira.
+

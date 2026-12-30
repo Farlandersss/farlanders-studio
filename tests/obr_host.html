@@ -1,0 +1,33 @@
+<!doctype html><meta charset="utf-8"><title>SDK contract host simulator — tests only</title>
+<iframe id="app" title="Farlanders Owlbear extension" width="480" height="900"></iframe>
+<script>
+const appOrigin=new URLSearchParams(location.search).get('app')||'http://127.0.0.1:8770';
+const frame=document.getElementById('app');const TAG='studio.farlanders.vtt';
+const host=window.host={items:[{id:'unrelated-map',type:'IMAGE',name:'User map',metadata:{},position:{x:0,y:0}}],metadata:{},requests:[],subscribed:false};
+function send(id,data){frame.contentWindow.postMessage({id,data},appOrigin)}
+function changed(){if(host.subscribed)send('OBR_SCENE_ITEMS_EVENT_CHANGE',{items:host.items})}
+host.drag=(id,pos)=>{host.items.find(i=>i.id===id).position=pos;changed()};
+window.addEventListener('message',ev=>{
+ if(ev.origin!==appOrigin||ev.source!==frame.contentWindow)return;
+ const {id,data,nonce}=ev.data;host.requests.push(id);let out={};let updated=false;
+ switch(id){
+ case 'OBR_SCENE_ITEMS_SUBSCRIBE':host.subscribed=true;return;
+ case 'OBR_SCENE_ITEMS_UNSUBSCRIBE':host.subscribed=false;return;
+ case 'OBR_PLAYER_GET_ROLE':out={role:'GM'};break;
+ case 'OBR_SCENE_IS_READY':out={ready:true};break;
+ case 'OBR_SCENE_GET_METADATA':out={metadata:host.metadata};break;
+ case 'OBR_SCENE_SET_METADATA':Object.assign(host.metadata,data.update);break;
+ case 'OBR_SCENE_GRID_GET_TYPE':out={type:'SQUARE'};break;
+ case 'OBR_SCENE_GRID_GET_DPI':out={dpi:100};break;
+ case 'OBR_SCENE_ITEMS_GET_ALL_ITEMS':out={items:host.items};break;
+ case 'OBR_SCENE_ITEMS_GET_ITEMS':out={items:host.items.filter(i=>data.ids.includes(i.id))};break;
+ case 'OBR_SCENE_ITEMS_ADD_ITEMS':host.items.push(...data.items);updated=true;break;
+ case 'OBR_SCENE_ITEMS_UPDATE_ITEMS':for(const u of data.updates)Object.assign(host.items.find(i=>i.id===u.id),u);updated=true;break;
+ case 'OBR_SCENE_ITEMS_DELETE_ITEMS':host.items=host.items.filter(i=>!data.ids.includes(i.id));updated=true;break;
+ default:if(nonce)send(id+'_ERROR'+nonce,'Unsupported simulator method: '+id);return
+ }
+ if(nonce)send(id+'_RESPONSE'+nonce,out);if(updated)changed()
+});
+frame.onload=()=>{send('OBR_READY',{ref:'simulator-ref',userId:'test-gm'});const timer=setInterval(()=>{if(host.subscribed)clearInterval(timer);else send('OBR_READY',{ref:'simulator-ref',userId:'test-gm'})},500)};
+frame.src=appOrigin+'/owlbear.html?obrref='+encodeURIComponent(btoa(location.origin+' simulator-room'));
+</script>

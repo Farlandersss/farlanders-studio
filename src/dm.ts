@@ -1,6 +1,6 @@
 import {bytes,estimateTokens,publicEvidence,retrieve,type Evidence} from './memory.js';
 import type {Campaign,Hero} from './model.js';
-import {evaluateAdventure,advanceAdventure,enabled} from './modules.js';
+import {evaluateAdventure,advanceAdventure,enabled,publicSandbox} from './modules.js';
 export const PROTOCOL='farlanders-dm/1';
 export const ABILITIES=['strength','dexterity','constitution','intelligence','wisdom','charisma'] as const;
 export const SKILLS=['acrobatics','animal handling','arcana','athletics','deception','history','insight','intimidation','investigation','medicine','nature','perception','performance','persuasion','religion','sleight of hand','stealth','survival'] as const;
@@ -62,7 +62,7 @@ export const DEFAULT_BUDGET=16000;
 export function promptReport(c:Campaign,s:any,budget=DEFAULT_BUDGET){
  if(!Number.isSafeInteger(budget)||budget<4000||budget>128000)throw Error('上下文预算必须为 4000–128000 UTF-8 字节');
  const p=pending(c),h=actor(c),d=getDM(c);
- let scene:any=null;if(c.adventure){const m=c.adventure.definition,v=evaluateAdventure(c.adventure),x=m.scenes.find(x=>x.id===v.sceneId)!;scene={title:x.title,location:x.location,text:x.text,lastResult:v.lastResult,npcs:m.npcs.filter(n=>x.npcs.includes(n.id)).map(n=>({name:n.name,description:n.description})),availableChoices:x.choices.filter(y=>enabled(v,y)).map(y=>({id:y.id,label:y.label})),quests:m.quests.filter(q=>v.quests[q.id]!=='inactive').map(q=>({title:q.title,description:q.description,status:v.quests[q.id]}))}}
+ let scene:any=null;if(c.adventure){const m=c.adventure.definition,v=evaluateAdventure(c.adventure),x=m.scenes.find(x=>x.id===v.sceneId)!;scene={...(m.sandbox?{sandbox:publicSandbox(m,v)}:{}),title:x.title,location:x.location,text:x.text,lastResult:v.lastResult,npcs:m.npcs.filter(n=>x.npcs.includes(n.id)).map(n=>({name:n.name,description:n.description})),availableChoices:x.choices.filter(y=>enabled(v,y)).map(y=>({id:y.id,label:y.label})),quests:m.quests.filter(q=>v.quests[q.id]!=='inactive').map(q=>({title:q.title,description:q.description,status:v.quests[q.id]}))}}
 
  const ctx={protocol:PROTOCOL,campaignId:c.id,requestId:p.id,revision:c.revision,ruleset:c.rulepack.ruleset,campaign:c.name,intent:p.intent,actor:h?{id:h.id,name:h.name,levels:h.build.levels,engine:h.engine,hp:h.currentHP,tempHP:h.tempHP,checkModifiers:checkOptions(h,s)}:null,party:c.characters.map(x=>({name:x.name,levels:x.build.levels,hp:x.currentHP})),scene,publicFacts:[] as string[],unresolved:[] as string[],recentJournal:[] as string[],recentTurns:[] as any[],memory:[] as Omit<Evidence,'pinned'>[]};
  const render=()=>PREFIX+JSON.stringify(ctx,null,2);

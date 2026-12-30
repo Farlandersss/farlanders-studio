@@ -1,0 +1,19 @@
+{
+  "document": "clockwork-workshop.pdf",
+  "sha256": "70f66efa52b92abf42a152088926a0c98da298d2cc91dec03223c2d6e9b07b51",
+  "totalPages": 2,
+  "pages": [
+    {
+      "page": 1,
+      "text": "page-0001.txt",
+      "preview": "page-0001.png",
+      "status": "review_required"
+    },
+    {
+      "page": 2,
+      "text": "page-0002.txt",
+      "preview": "page-0002.png",
+      "status": "review_required"
+    }
+  ]
+}

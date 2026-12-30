@@ -1,0 +1,111 @@
+{
+  "schema": 1,
+  "rules": [
+    {
+      "id": "mist-sigil",
+      "name": "雾纹警戒线",
+      "trigger": {
+        "type": "enterCell",
+        "cell": {
+          "x": 3,
+          "y": 3
+        }
+      },
+      "side": "hero",
+      "target": "actor",
+      "repeat": "once",
+      "test": {
+        "type": "save",
+        "ability": "dexterity",
+        "dc": 13
+      },
+      "onSuccess": [],
+      "onFailure": [
+        {
+          "type": "damage",
+          "damageType": "force",
+          "dice": {
+            "count": 1,
+            "sides": 4,
+            "bonus": 0
+          }
+        },
+        {
+          "type": "condition",
+          "condition": "restrained",
+          "targetTurnEnds": 1
+        }
+      ]
+    },
+    {
+      "id": "training-focus",
+      "name": "训练专注",
+      "trigger": {
+        "type": "use"
+      },
+      "side": "hero",
+      "target": "actor",
+      "repeat": "once",
+      "test": {
+        "type": "check",
+        "ability": "wisdom",
+        "dc": 10
+      },
+      "cost": [
+        {
+          "type": "action",
+          "kind": "bonus"
+        }
+      ],
+      "onSuccess": [
+        {
+          "type": "heal",
+          "dice": {
+            "count": 1,
+            "sides": 4,
+            "bonus": 0
+          }
+        }
+      ],
+      "onFailure": []
+    },
+    {
+      "id": "mist-pulse",
+      "name": "雾脉冲",
+      "trigger": {
+        "type": "use"
+      },
+      "side": "enemy",
+      "target": "adjacentEnemy",
+      "repeat": "once",
+      "test": {
+        "type": "save",
+        "ability": "constitution",
+        "dc": 11
+      },
+      "cost": [
+        {
+          "type": "action",
+          "kind": "action"
+        }
+      ],
+      "onSuccess": [],
+      "onFailure": [
+        {
+          "type": "damage",
+          "damageType": "poison",
+          "dice": {
+            "count": 1,
+            "sides": 4,
+            "bonus": 0
+          }
+        },
+        {
+          "type": "condition",
+          "condition": "poisoned",
+          "targetTurnEnds": 1
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,312 @@
+{
+  "format": "farlanders-module",
+  "schema": 3,
+  "id": "white-tide-lighthouse",
+  "version": "1.0.0",
+  "title": "白潮灯塔的最后一盏灯",
+  "author": "Farlanders Studio",
+  "description": "原创单人短冒险：调查停摆的灯塔，选择交涉或战斗，恢复海港的航标。约10–20分钟，无需 API。",
+  "world": "白潮港的潮汐灯塔由古老晶石驱动。风暴来临之前，灯火必须重新点亮。",
+  "start": "quay",
+  "flags": [
+    {
+      "id": "clue",
+      "label": "找到维修密语",
+      "initial": false
+    }
+  ],
+  "quests": [
+    {
+      "id": "light",
+      "title": "点亮灯塔",
+      "description": "在暴风雨到来前恢复航标。"
+    }
+  ],
+  "npcs": [
+    {
+      "id": "keeper",
+      "name": "守灯人蕾娜",
+      "description": "她提着熄灭的灯，手背沾着机油。"
+    }
+  ],
+  "scenes": [
+    {
+      "id": "quay",
+      "title": "风暴前的码头",
+      "location": "白潮港",
+      "text": "海风卷起湿冷的盐雾。守灯人蕾娜急匆匆地迎上来：“灯塔的守卫晶机误把维修人员识别成入侵者。再过一阵，返航的渔船就看不见礁石了！”",
+      "x": 12,
+      "y": 50,
+      "choices": [
+        {
+          "id": "accept",
+          "label": "接受委托",
+          "to": "fork",
+          "result": "蕾娜把灯塔钥匙交给你。",
+          "conditions": [
+            {
+              "kind": "quest",
+              "id": "light",
+              "value": "inactive"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "quest",
+              "id": "light",
+              "value": "active"
+            }
+          ]
+        }
+      ],
+      "npcs": [
+        "keeper"
+      ]
+    },
+    {
+      "id": "fork",
+      "title": "石阶与旧仓库",
+      "location": "白潮港",
+      "text": "一条石阶通往灯塔，一间旧仓库半掩着门。你可以先调查，也可以直接前往。",
+      "x": 35,
+      "y": 50,
+      "choices": [
+        {
+          "id": "search",
+          "label": "调查旧仓库",
+          "to": "store",
+          "result": "你推开锈迹斑斑的柜门。",
+          "conditions": [],
+          "effects": []
+        },
+        {
+          "id": "tower",
+          "label": "前往灯塔",
+          "to": "tower",
+          "result": "你沿海边石阶攀登。",
+          "conditions": [],
+          "effects": []
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "store",
+      "title": "维修人员的仓库",
+      "location": "白潮港",
+      "text": "工作台上有一张防水维修卡：“紧急识别口令：退潮之后仍有晨光。”旁边写着：先确认维修口令，再切断故障晶核。",
+      "x": 42,
+      "y": 18,
+      "choices": [
+        {
+          "id": "learn",
+          "label": "记下维修口令，前往灯塔",
+          "to": "tower",
+          "result": "你记住了口令。",
+          "conditions": [],
+          "effects": [
+            {
+              "kind": "flag",
+              "id": "clue",
+              "value": true
+            }
+          ]
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "tower",
+      "title": "灯塔底层",
+      "location": "白潮港",
+      "text": "一台铜壳晶机在门后转身，红色的晶核闪烁。它重复说：“未授权者请离开。”你可以报出口令，或进入战术地图击败它。",
+      "x": 62,
+      "y": 50,
+      "choices": [
+        {
+          "id": "parley",
+          "label": "报出维修口令",
+          "to": "lamp",
+          "result": "晶机停下动作，守卫通道开启。",
+          "conditions": [
+            {
+              "kind": "flag",
+              "id": "clue",
+              "value": true
+            }
+          ],
+          "effects": []
+        },
+        {
+          "id": "win",
+          "label": "击败守卫后进入灯室",
+          "to": "lamp",
+          "result": "守卫倒下，晶核熄灭。通往灯室的门打开了。",
+          "conditions": [],
+          "effects": [],
+          "requiresVictory": "tower-map"
+        },
+        {
+          "id": "back",
+          "label": "退回岔路调查",
+          "to": "fork",
+          "result": "你暂时退到安全处。",
+          "conditions": [],
+          "effects": []
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "lamp",
+      "title": "灯室",
+      "location": "白潮港",
+      "text": "你来到高处，海浪拍击礁岩。灯芯并未损坏，只是驱动回路断开。窗外已经可以看到第一艘返航渔船。",
+      "x": 82,
+      "y": 38,
+      "choices": [
+        {
+          "id": "repair",
+          "label": "接回晶核，点亮灯塔",
+          "to": "ending",
+          "result": "白光穿过海雾，渔船鸣笛回应。",
+          "conditions": [
+            {
+              "kind": "quest",
+              "id": "light",
+              "value": "active"
+            }
+          ],
+          "effects": [
+            {
+              "kind": "quest",
+              "id": "light",
+              "value": "completed"
+            }
+          ]
+        }
+      ],
+      "npcs": []
+    },
+    {
+      "id": "ending",
+      "title": "海上归途",
+      "location": "白潮港",
+      "text": "灯塔重新照亮港口，蕾娜在石阶尽头向你招手。你完成了委托。你可以导出战役存档，或重新开始探索另一条路线。",
+      "x": 92,
+      "y": 70,
+      "choices": [],
+      "npcs": [
+        "keeper"
+      ]
+    }
+  ],
+  "cartography": {
+    "maps": [
+      {
+        "id": "tower-map",
+        "sceneId": "tower",
+        "title": "灯塔底层 · 晶机守卫",
+        "width": 8,
+        "height": 6,
+        "feetPerCell": 5,
+        "blocked": [
+          {
+            "x": 3,
+            "y": 0
+          },
+          {
+            "x": 3,
+            "y": 1
+          },
+          {
+            "x": 3,
+            "y": 4
+          },
+          {
+            "x": 3,
+            "y": 5
+          }
+        ],
+        "heroSpawn": {
+          "x": 1,
+          "y": 2
+        },
+        "enemies": [
+          {
+            "templateId": "sentinel",
+            "cell": {
+              "x": 5,
+              "y": 2
+            }
+          }
+        ]
+      }
+    ],
+    "enemies": [
+      {
+        "id": "sentinel",
+        "name": "铜壳晶机",
+        "hp": 12,
+        "ac": 11,
+        "initiative": 0,
+        "speed": 20,
+        "attack": {
+          "bonus": 2,
+          "count": 1,
+          "sides": 4,
+          "damageBonus": 0
+        },
+        "actions": [
+          {
+            "id": "spark",
+            "name": "晶核脉冲",
+            "kind": "save",
+            "ability": "dexterity",
+            "dc": 11,
+            "half": true,
+            "range": 25,
+            "damageType": "lightning",
+            "dice": {
+              "count": 1,
+              "sides": 4,
+              "bonus": 0
+            },
+            "recharge": 5,
+            "uses": 2
+          },
+          {
+            "id": "slam",
+            "name": "铜臂连击",
+            "kind": "attack",
+            "melee": true,
+            "range": 5,
+            "attackBonus": 2,
+            "strikes": 2,
+            "damageType": "bludgeoning",
+            "dice": {
+              "count": 1,
+              "sides": 4,
+              "bonus": 0
+            }
+          },
+          {
+            "id": "bolt",
+            "name": "晶光射击",
+            "kind": "attack",
+            "melee": false,
+            "range": 30,
+            "attackBonus": 2,
+            "strikes": 1,
+            "damageType": "force",
+            "dice": {
+              "count": 1,
+              "sides": 4,
+              "bonus": 0
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

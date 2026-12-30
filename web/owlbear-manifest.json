@@ -1,0 +1,15 @@
+{
+  "name": "Farlanders VTT Bridge",
+  "version": "0.8.0",
+  "manifest_version": 1,
+  "description": "Local rules and AI proposal bridge for a GM scene.",
+  "author": "Farlanders Studio",
+  "icon": "./icon-192.png",
+  "action": {
+    "title": "Farlanders VTT Bridge",
+    "icon": "./icon-192.png",
+    "popover": "./owlbear.html",
+    "width": 480,
+    "height": 700
+  }
+}

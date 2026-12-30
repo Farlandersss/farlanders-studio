@@ -1,3 +1,4 @@
+import { acBonus, blessBonus, onFocusDamage } from './tactics.js';
 const fail = (s) => { throw Error(s); };
 const int = (v, l, h) => Number.isSafeInteger(v) && Number(v) >= l && Number(v) <= h;
 const obj = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
@@ -16,7 +17,7 @@ export function validatePlay(p, c) {
         fail('行动日志无效');
     if (p.combat !== undefined) {
         const b = p.combat;
-        if (!obj(b) || !int(b.round, 1, 99999) || !Array.isArray(b.order) || !int(b.index, 0, b.order.length - 1) || !Array.isArray(b.enemies) || !b.enemies.length || b.enemies.length > 50 || typeof b.action !== 'boolean' || typeof b.bonus !== 'boolean' || typeof b.deathRolled !== 'boolean' || !Array.isArray(b.reactionUsed) || new Set(b.reactionUsed).size !== b.reactionUsed.length)
+        if (!obj(b) || !int(b.round, 1, 99999) || !Array.isArray(b.order) || !int(b.index, 0, b.order.length - 1) || !Array.isArray(b.enemies) || !b.enemies.length || b.enemies.length > 50 || typeof b.action !== 'boolean' || typeof b.bonus !== 'boolean' || typeof b.deathRolled !== 'boolean' || (b.slotSpellUsed !== undefined && typeof b.slotSpellUsed !== 'boolean') || (b.disengaged !== undefined && b.disengaged !== true) || !Array.isArray(b.reactionUsed) || new Set(b.reactionUsed).size !== b.reactionUsed.length)
             fail('战斗状态无效');
         const ids = new Set(c.characters.map(h => h.id));
         for (const e of b.enemies) {
@@ -104,6 +105,7 @@ export function applyPlay(c, cmd, snaps, roll = randomDie) {
             z.success = 0;
             z.failure = 0;
         }
+        onFocusDamage(n, id, amount, snaps, roll);
     };
     const heal = (id, amount) => { if (!int(amount, 0, 9999))
         fail('治疗无效'); const e = enemy(id); if (e) {
@@ -141,8 +143,19 @@ export function applyPlay(c, cmd, snaps, roll = randomDie) {
             if (x.index === 0)
                 x.round++;
             x.action = x.bonus = x.deathRolled = false;
+            delete x.slotSpellUsed;
+            delete x.disengaged;
             x.reactionUsed = x.reactionUsed.filter(id => id !== x.order[x.index].id);
             event('第 ' + x.round + ' 轮：' + label(x.order[x.index].id) + ' 的回合');
+            break;
+        }
+        case 'disengage': {
+            const x = active(cmd.actor);
+            if (x.action)
+                fail('主要动作已使用');
+            x.action = true;
+            x.disengaged = true;
+            event(label(cmd.actor) + ' 撤离（Disengage）');
             break;
         }
         case 'spendAction': {
@@ -162,32 +175,38 @@ export function applyPlay(c, cmd, snaps, roll = randomDie) {
             break;
         }
         case 'attack': {
-            const x = active(cmd.actor);
-            if (x.action)
+            const x = cmd.reaction ? b() : active(cmd.actor);
+            if (cmd.reaction) {
+                if (!x.order.some(t => t.id === cmd.actor) || hp(cmd.actor) <= 0 || x.reactionUsed.includes(cmd.actor) || x.order[x.index].id === cmd.actor)
+                    fail('反应不可用');
+                x.reactionUsed.push(cmd.actor);
+            }
+            else if (x.action)
                 fail('主要动作已使用');
             if (cmd.actor === cmd.target || !x.order.some(t => t.id === cmd.target) || hp(cmd.target) <= 0 || !int(cmd.bonus, -20, 40) || !int(cmd.damageBonus, -20, 40) || !int(cmd.count, 1, 20) || !int(cmd.sides, 2, 20) || ![4, 6, 8, 10, 12, 20].includes(cmd.sides))
                 fail('攻击参数无效');
-            const ac = enemy(cmd.target)?.ac ?? l(cmd.target).ac;
-            if (!int(ac, 1, 40))
+            const ac = (enemy(cmd.target)?.ac ?? l(cmd.target).ac) + acBonus(n, cmd.target);
+            if (!int(ac, 1, 42))
                 fail('目标 AC 无效');
-            const d = d20(cmd.mode, roll), total = d.selected + cmd.bonus, crit = d.selected === 20, hit = crit || (d.selected !== 1 && total >= ac);
-            x.action = true;
+            const d = d20(cmd.mode, roll), extra = blessBonus(n, cmd.actor, roll), total = d.selected + cmd.bonus + extra, crit = d.selected === 20, hit = crit || (d.selected !== 1 && total >= ac);
+            if (!cmd.reaction)
+                x.action = true;
             let detail = '未命中';
             if (hit) {
                 const ds = dice(cmd.count * (crit ? 2 : 1), cmd.sides), amt = Math.max(0, ds.reduce((a, b) => a + b, cmd.damageBonus));
                 damage(cmd.target, amt, crit);
                 detail = (crit ? '重击 ' : '命中 ') + ds.join('+') + ' + (' + cmd.damageBonus + ') = ' + amt + ' 伤害';
             }
-            event(label(cmd.actor) + ' 攻击 ' + label(cmd.target) + '：d20 [' + d.dice.join(',') + '] 取 ' + d.selected + ' + (' + cmd.bonus + ') = ' + total + ' / AC ' + ac + '；' + detail);
+            event(label(cmd.actor) + (cmd.reaction ? ' 借机攻击 ' : ' 攻击 ') + label(cmd.target) + '：d20 [' + d.dice.join(',') + '] 取 ' + d.selected + ' + (' + cmd.bonus + ') = ' + total + ' / AC ' + ac + (extra ? '（祝福 +' + extra + '）' : '') + '；' + detail);
             break;
         }
         case 'damage':
             damage(cmd.actor, cmd.amount, cmd.critical === true);
-            event(label(cmd.actor) + ' 受到 ' + cmd.amount + ' 伤害（人工裁定）');
+            event(label(cmd.actor) + ' 受到 ' + cmd.amount + ' 伤害（' + (cmd.source ? '规则：' + cmd.source : '人工裁定') + '）');
             break;
         case 'heal':
             heal(cmd.actor, cmd.amount);
-            event(label(cmd.actor) + ' 治疗 ' + cmd.amount + '（人工裁定）');
+            event(label(cmd.actor) + ' 治疗 ' + cmd.amount + '（' + (cmd.source ? '规则：' + cmd.source : '人工裁定') + '）');
             break;
         case 'death': {
             if (p.combat && (b().order[b().index].id !== cmd.actor || b().deathRolled))
@@ -216,6 +235,12 @@ export function applyPlay(c, cmd, snaps, roll = randomDie) {
             break;
         }
         case 'slot': {
+            if (cmd.spell) {
+                const x = active(cmd.actor);
+                if (x.slotSpellUsed)
+                    fail('本回合已消耗法术位施法');
+                x.slotSpellUsed = true;
+            }
             const v = l(cmd.actor), z = r(cmd.actor);
             if (hp(cmd.actor) <= 0 || z.death.dead)
                 fail('角色无法施法');

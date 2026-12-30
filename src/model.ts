@@ -1,3 +1,4 @@
+import {validateVtt,type Vtt} from './vtt.js';
 import {validateMemory,type Memory} from './memory.js';
 import {validatePlay,type Play} from './play.js';
 import {validateDM,type DM} from './dm.js';
@@ -7,7 +8,7 @@ export const CLASS_NAMES=['Barbarian','Bard','Cleric','Druid','Fighter','Monk','
 export type Build={abilities:number[];levels:string[]};
 export type Hero={id:string;name:string;build:Build;engine:'wasm'|'ts';engineState?:any;currentHP:number|null;tempHP:number;coinsCP:number;legacy?:any};
 export const RULEPACK={ruleset:'dnd2024',pack:'srd-5.2.1',revision:'f9e2e48ac055651eea3f7f8d8c6a18ce04779c24'} as const;
-export type Campaign={schema:3;format:'farlanders-studio';rulepack:typeof RULEPACK;id:string;name:string;revision:number;createdAt:string;updatedAt:string;characters:Hero[];journal:{id:string;text:string;at:string}[];world:Record<string,any>;legacy?:any;importedFrom?:string;adventure?:Adventure;dm?:DM;play?:Play;memory?:Memory};
+export type Campaign={schema:3;format:'farlanders-studio';rulepack:typeof RULEPACK;id:string;name:string;revision:number;createdAt:string;updatedAt:string;characters:Hero[];journal:{id:string;text:string;at:string}[];world:Record<string,any>;legacy?:any;importedFrom?:string;adventure?:Adventure;dm?:DM;play?:Play;memory?:Memory;vtt?:Vtt};
 const copy=<T>(v:T):T=>structuredClone(v);
 export const newId=()=>crypto.randomUUID();
 export const now=()=>new Date().toISOString();
@@ -21,7 +22,7 @@ export function validateBuild(x:any):asserts x is Build{
 export function validateCampaign(x:any):asserts x is Campaign{
  if(!object(x)||x.schema!==3||x.format!=='farlanders-studio'||!object(x.rulepack)||x.rulepack.ruleset!==RULEPACK.ruleset||x.rulepack.pack!==RULEPACK.pack||x.rulepack.revision!==RULEPACK.revision||!str(x.id)||!str(x.name)||!int(x.revision)||!str(x.createdAt)||!str(x.updatedAt)||!Array.isArray(x.characters)||x.characters.length>200||!Array.isArray(x.journal)||x.journal.length>10000||!object(x.world))throw Error('战役格式无效');
  const ids=new Set();for(const h of x.characters){if(!object(h)||!str(h.id)||ids.has(h.id)||!str(h.name)||!['wasm','ts'].includes(h.engine)||!(h.currentHP===null||int(h.currentHP))||!int(h.tempHP)||!int(h.coinsCP))throw Error('角色记录无效或重复');ids.add(h.id);validateBuild(h.build);if(h.engine==='wasm'&&!compatibleState(h.engineState,h.build))throw Error('WASM 状态缺失或版本不匹配');}
- if(x.adventure!==undefined)evaluateAdventure(x.adventure);if(x.dm!==undefined)validateDM(x.dm);if(x.play!==undefined)validatePlay(x.play,x);if(x.memory!==undefined)validateMemory(x.memory);
+ if(x.adventure!==undefined)evaluateAdventure(x.adventure);if(x.dm!==undefined)validateDM(x.dm);if(x.play!==undefined)validatePlay(x.play,x);if(x.memory!==undefined)validateMemory(x.memory);if(x.vtt!==undefined)validateVtt(x);
  const logs=new Set();for(const j of x.journal){if(!object(j)||!str(j.id)||logs.has(j.id)||!str(j.text,10000)||!str(j.at))throw Error('日志记录无效或重复');logs.add(j.id)}
 }
 export function createCampaign(name:string):Campaign{const t=now();const c:Campaign={schema:3,format:'farlanders-studio',rulepack:{...RULEPACK},id:newId(),name:name.trim(),revision:0,createdAt:t,updatedAt:t,characters:[],journal:[],world:{}};validateCampaign(c);return c}

@@ -1,6 +1,6 @@
 import { validateModule } from './modules.js';
 import { validateCampaign, now } from './model.js';
-export const DB_NAME = 'farlanders-studio-p1';
+export const DB_NAME = 'fs-lab-p82';
 function req(r) { return new Promise((resolve, reject) => { r.onsuccess = () => resolve(r.result); r.onerror = () => reject(r.error ?? Error('数据库操作失败')); }); }
 export async function openDB() { const r = indexedDB.open(DB_NAME, 2); r.onupgradeneeded = () => { const db = r.result; if (!db.objectStoreNames.contains('campaigns'))
     db.createObjectStore('campaigns', { keyPath: 'id' }); if (!db.objectStoreNames.contains('modules'))
